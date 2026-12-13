@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+  <body>
+    <h1>Todo</h1>
+    {% for todo in todos %}
+    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+      <!-- VULNERABILITY 4, Identification and Authentication Failure: 
+      GET-method used for toggling todos' done status and todo_id is transmitted 
+      as a url path parameter-->
+      <form action="done_toggle/{{ todo.id }}" method="GET">
+        {% csrf_token %}
+        <input type="checkbox" onchange="this.form.submit()" {% if todo.done %} checked {% endif %}/>
+        {{ todo.todo_item }}
+      </form>
+      <!-- FIX 4: change method to POST and transmit the todo_id in the request body-->
+      <!-- <form action="done_toggle/" method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="todo_id" value="{{ todo.id }}"/>
+        <input type="checkbox" onchange="this.form.submit()" {% if todo.done %} checked {% endif %}/>
+        {{ todo.todo_item }} 
+      </form> -->
+
+      <!-- VULNERABILITY 1, Broken Access Control: 
+      GET-method used for deleting todos from the database and todo_id transmitted 
+      as a url path parameter -->
+      <form action="delete/{{ todo.id }}" method="GET">
+        {% csrf_token %}
+        <input type="submit" value="X"/>
+      </form>
+
+      <!-- FIX 1: change method to POST and transmit the todo_id in the request body -->
+      <!-- <form action="delete/" method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="todo_id" value="{{ todo.id }}"/>
+        <input type="submit" value="X"/>
+      </form> -->
+
+    </div>
+    {% endfor %}
+
+    <h2>Add a todo</h2>
+    <form action="add/" method="POST">
+      <!-- VULNERABILITY 5, CSRF: csrf token is missing from the form-->
+      <!-- FIX 5: include a csrf token in the form (uncomment next line)-->
+      <!-- {% csrf_token %} -->
+      <input type="text" name="todo_item"/>
+      <input type="submit" value="Add"/>
+    </form><br/>
+
+    <p>Signed in as: {{ user.username }}</p>
+
+    <form action="logout/" method="POST">
+      {% csrf_token %}
+      <input type="submit" value="Logout"/>
+    </form>
+
+  </body>
+</html>

